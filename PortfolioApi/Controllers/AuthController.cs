@@ -1,4 +1,5 @@
-
+// NIEUW: Nodig om de rollen van de gebruiker op te halen.
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -122,7 +123,20 @@ public class AuthController : ControllerBase
         // Haal de gebruikersnaam uit de authenticatiegegevens.
         return Ok(new
         {
-            Email = User.Identity?.Name
+            Email = User.Identity?.Name,
+
+            // NIEUW: Geef ook de rollen van de gebruiker terug.
+            Roles = User.FindAll(ClaimTypes.Role)
+                .Select(c => c.Value)
+                .ToArray()
         });
+    }
+
+    // NIEUW: Logt de gebruiker uit en verwijdert de authenticatiecookie.
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        await _signInManager.SignOutAsync();
+        return NoContent();
     }
 }
