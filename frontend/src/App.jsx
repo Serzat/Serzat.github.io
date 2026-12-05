@@ -14,6 +14,10 @@ import ProjectPage from "./pages/ProjectPage.jsx";
 import BlogpostsPage from "./pages/BlogpostsPage.jsx";
 import BlogpostPage from "./pages/BlogpostPage.jsx";
 
+// NIEUW: Importeert de authenticatiepagina's.
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+
 export default function App() {
   return (
     <>
@@ -40,8 +44,10 @@ export default function App() {
           />
 
           <Route path="/contact" element={<ContactPage />} />
-          <Route path="/login" element={<h2>Inloggen</h2>} />
-          <Route path="/register" element={<h2>Registreren</h2>} />
+
+          {/* NIEUW: Routes voor inloggen en registreren. */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
           <Route
             path="*"
