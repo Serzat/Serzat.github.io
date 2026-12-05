@@ -1,0 +1,154 @@
+/* Zorgt ervoor dat padding en border binnen de opgegeven breedte en hoogte blijven */
+* {
+    box-sizing: border-box;
+}
+
+/* Algemene opmaak van de pagina */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: white;
+    color: #222222;
+}
+
+/* Header */
+header {
+    background-color: #243f73;
+    color: white;
+    padding: 20px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Linkerkant van de header met naam en navigatie */
+.header-content {
+    padding: 0;
+}
+
+/* Hoofdtitel */
+header h1 {
+    margin: 0;
+}
+
+/* Kleine profielfoto op Projecten en Blog */
+.profile-photo {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Navigatie */
+nav ul {
+    display: flex;
+    margin: 20px 0 0 0;
+    padding: 0;
+}
+
+/* Navigatie-items */
+nav li {
+    margin-right: 25px;
+    list-style: none;
+}
+
+/* Navigatielinks */
+nav a {
+    color: white;
+}
+
+/* Verandert de kleur wanneer de muis over een navigatielink beweegt */
+nav a:hover {
+    color: #cccccc;
+}
+
+/* Hoofdinhoud */
+main {
+    padding: 30px;
+}
+
+/* Secties */
+section {
+    padding: 20px;
+}
+
+/* Who Am I layout */
+#whoami {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Tekstgedeelte van Who Am I */
+.whoami-text {
+    border: none;
+    margin: 0;
+    padding: 0;
+    max-width: 75%;
+}
+
+/* Grotere profielfoto op Who Am I */
+.whoami-photo {
+    width: 250px;
+    height: auto;
+    max-width: 25%;
+    margin-left: 40px;
+}
+
+/* Artikelen op de Projecten- en Blogpagina */
+article {
+    margin-bottom: 25px;
+    padding: 20px;
+    border: 1px solid #cccccc;
+}
+
+/* Zorgt ervoor dat het Who Am I-artikel geen rand krijgt */
+.whoami-text {
+    border: none;
+}
+
+/* Contactformulier */
+#contact-form {
+    max-width: 500px;
+}
+
+#contact-form label {
+    display: block;
+    margin-top: 15px;
+}
+
+#contact-form input,
+#contact-form textarea {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    box-sizing: border-box;
+}
+
+#contact-form textarea {
+    min-height: 120px;
+}
+
+#contact-form button {
+    display: block;
+    margin-top: 15px;
+    padding: 8px 15px;
+}
+
+#contact-form span {
+    display: block;
+    margin-top: 5px;
+}
+
+#form-status {
+    margin-top: 15px;
+}
+
+/* Footer */
+footer {
+    background-color: #243f73;
+    color: white;
+    padding: 20px;
+}
