@@ -1,3 +1,13 @@
-
 **/bin/
 **/obj/
+**/node_modules/
+**/dist/
+**/TestResults/
+.env
+.env.*
+!.env.example
+**/*.db
+**/*.db-*
+**/*.pfx
+.vs/
+out/
