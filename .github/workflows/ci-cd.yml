@@ -1,0 +1,51 @@
+name: Portfolio CI en CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, Website]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Testdatabase voorbereiden
+        run: |
+          export MSSQL_SA_PASSWORD="Test!A1$(openssl rand -hex 16)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+
+          docker compose up -d --wait db
+
+          TEST_CONNECTION="Server=127.0.0.1,1434;Database=PortfolioDb_Test;User Id=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True"
+
+          dotnet user-secrets set "ConnectionStrings:PortfolioDb_Test" "$TEST_CONNECTION" --project PortfolioApi/PortfolioApi.csproj
+          dotnet user-secrets set "TestData:Password" "$MSSQL_SA_PASSWORD" --project PortfolioApi/PortfolioApi.csproj
+
+          dotnet tool install --global dotnet-ef --version 10.0.13
+
+          ConnectionStrings__PortfolioDb="$TEST_CONNECTION" dotnet ef database update --project PortfolioApi/PortfolioApi.csproj --context PortfolioDbContext
+
+      - name: Bestaande xUnit-tests
+        run: dotnet test PortfolioApi.Tests/PortfolioApi.Tests.csproj -c Release
+
+      - name: React-build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
