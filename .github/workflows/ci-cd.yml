@@ -38,6 +38,7 @@ jobs:
           dotnet user-secrets set "TestData:Password" "$MSSQL_SA_PASSWORD" --project PortfolioApi/PortfolioApi.csproj
 
           dotnet tool install --global dotnet-ef --version 10.0.13
+          dotnet restore PortfolioApi/PortfolioApi.csproj
 
           ConnectionStrings__PortfolioDb="$TEST_CONNECTION" dotnet ef database update --project PortfolioApi/PortfolioApi.csproj --context PortfolioDbContext
 
