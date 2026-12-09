@@ -1,3 +1,4 @@
+
 name: Portfolio CI en CD
 
 on:
@@ -50,3 +51,65 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  # NIEUW: Automatische deployment naar Azure
+  deploy:
+    needs: verify
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/Website')
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      REGISTRY: portfolioserzatacr.azurecr.io
+      RESOURCE_GROUP: rg-portfolio-opdracht6
+      IMAGE_TAG: ${{ github.sha }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Inloggen bij Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Inloggen bij Container Registry
+        run: az acr login --name portfolioserzatacr
+
+      - name: Backend-image bouwen
+        run: |
+          docker build \
+            -f PortfolioApi/Dockerfile \
+            -t "$REGISTRY/serzatgithubio-api:$IMAGE_TAG" .
+
+      - name: Frontend-image bouwen
+        run: |
+          docker build \
+            -t "$REGISTRY/serzatgithubio-frontend:$IMAGE_TAG" \
+            ./frontend
+
+      - name: Images publiceren
+        run: |
+          docker push "$REGISTRY/serzatgithubio-api:$IMAGE_TAG"
+          docker push "$REGISTRY/serzatgithubio-frontend:$IMAGE_TAG"
+
+      - name: Backend deployen
+        run: |
+          az containerapp update \
+            --name portfolio-api-standard \
+            --resource-group "$RESOURCE_GROUP" \
+            --image "$REGISTRY/serzatgithubio-api:$IMAGE_TAG" \
+            --output none
+
+      - name: Frontend deployen
+        run: |
+          az containerapp update \
+            --name portfolio-frontend \
+            --resource-group "$RESOURCE_GROUP" \
+            --image "$REGISTRY/serzatgithubio-frontend:$IMAGE_TAG" \
+            --output none
