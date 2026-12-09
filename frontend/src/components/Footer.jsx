@@ -3,7 +3,7 @@ export default function Footer() {
     <>
       {/* NIEUW: Footer van de portfolio. */}
       <footer>
-        <p>&copy; © 2026 Serzat Karaman. Alle rechten voorbehouden.</p>
+        <p>© 2026 Serzat Karaman. Alle rechten voorbehouden.</p>
       </footer>
     </>
   );

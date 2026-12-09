@@ -19,7 +19,7 @@ public class ProjectsHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.GetAsync("/api/projects");
@@ -34,7 +34,7 @@ public class ProjectsHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.GetAsync("/api/projects/-1");
@@ -49,7 +49,7 @@ public class ProjectsHttpTests
     {
         // Arrange: start de API met de testdatabase.
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
 
         var db = scope.ServiceProvider
@@ -99,7 +99,7 @@ public class ProjectsHttpTests
     {
         // Arrange: start de API met de testdatabase.
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
 
         var db = scope.ServiceProvider
@@ -149,6 +149,7 @@ public class ProjectsHttpTests
 
             Assert.Equal(
                 HttpStatusCode.OK, loginResponse.StatusCode);
+            await PortfolioApiFactory.RefreshCsrfTokenAsync(client);
 
             // Maak een nieuw project via HTTP.
             var request = new CreateProjectRequest
@@ -214,7 +215,7 @@ public class ProjectsHttpTests
     {
         // Arrange: start de API met de testdatabase.
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
 
         var db = scope.ServiceProvider
@@ -253,7 +254,7 @@ public class ProjectsHttpTests
     {
         // Arrange: start de API met de testdatabase.
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
 
         var db = scope.ServiceProvider
@@ -300,6 +301,7 @@ public class ProjectsHttpTests
                 new { Email = email, Password = wachtwoord });
 
             Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+            await PortfolioApiFactory.RefreshCsrfTokenAsync(client);
 
             // Maak een projectverzoek met een unieke titel.
             var titel = $"Gast project {Guid.NewGuid():N}";
@@ -347,7 +349,7 @@ public class ProjectsHttpTests
     {
         // Arrange: start de API met de testdatabase.
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
 
         var db = scope.ServiceProvider
@@ -410,6 +412,7 @@ public class ProjectsHttpTests
                 new { Email = email, Password = wachtwoord });
 
             Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+            await PortfolioApiFactory.RefreshCsrfTokenAsync(client);
 
             // Maak de nieuwe projectgegevens aan.
             var request = new UpdateProjectRequest
@@ -470,7 +473,7 @@ public class ProjectsHttpTests
     {
         // Arrange: start de API met de testdatabase.
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
 
         var db = scope.ServiceProvider
@@ -534,6 +537,7 @@ public class ProjectsHttpTests
                 new { Email = email, Password = wachtwoord });
 
             Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+            await PortfolioApiFactory.RefreshCsrfTokenAsync(client);
 
             // Act: verwijder het project via de API.
             var response = await client.DeleteAsync(

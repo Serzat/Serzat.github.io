@@ -132,7 +132,8 @@ public class AuthController : ControllerBase
         });
     }
 
-    // NIEUW: Logt de gebruiker uit en verwijdert de authenticatiecookie.
+    // NIEUW: Logt de ingelogde gebruiker uit en verwijdert de authenticatiecookie.
+    [Authorize]
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {

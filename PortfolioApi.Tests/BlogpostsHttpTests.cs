@@ -19,7 +19,7 @@ public class BlogpostsHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.GetAsync("/api/blogposts");
@@ -34,7 +34,7 @@ public class BlogpostsHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
 
@@ -73,7 +73,7 @@ public class BlogpostsHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.GetAsync("/api/blogposts/-1");
@@ -88,7 +88,7 @@ public class BlogpostsHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
@@ -137,7 +137,7 @@ public class BlogpostsHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
         var uniekeTitel = $"Niet opslaan {Guid.NewGuid():N}";
@@ -162,7 +162,7 @@ public class BlogpostsHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
@@ -199,7 +199,7 @@ public class BlogpostsHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
@@ -253,7 +253,7 @@ public class BlogpostsHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
@@ -319,6 +319,7 @@ public class BlogpostsHttpTests
         var response = await client.PostAsJsonAsync(
             "/api/auth/login", new { Email = gebruiker.Email, Password = wachtwoord });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await PortfolioApiFactory.RefreshCsrfTokenAsync(client);
     }
 
     private static async Task VerwijderBlogpostAsync(PortfolioDbContext db, int id)

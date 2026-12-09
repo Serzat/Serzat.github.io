@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using PortfolioApi.Models;
 using Microsoft.EntityFrameworkCore; 
 using PortfolioApi.Data; 
@@ -7,8 +9,11 @@ using PortfolioApi.Services;
 // Creates the builder used to configure the web application.
 var builder = WebApplication.CreateBuilder(args);
 
-// Enables the use of API controllers.
-builder.Services.AddControllers();
+// Activeert API-controllers en valideert antiforgery-tokens bij schrijfacties.
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
 
 // Registers ProjectService so it can be injected through IProjectService.
 builder.Services.AddScoped<IProjectService, ProjectService>();
@@ -28,8 +33,30 @@ builder.Services.AddIdentityApiEndpoints<User>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<PortfolioDbContext>();
 
-// Authenticatie configureren.
-builder.Services.AddAuthentication();
+// Configureer de authenticatiecookie voor lokaal gebruik en productie.
+var cookieSecurePolicy = builder.Environment.IsDevelopment()
+    ? CookieSecurePolicy.SameAsRequest
+    : CookieSecurePolicy.Always;
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "Portfolio.Auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = cookieSecurePolicy;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.Path = "/";
+});
+
+// Configureer CSRF-beveiliging. De frontend stuurt het request-token via deze header.
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+    options.Cookie.Name = "Portfolio.Antiforgery";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = cookieSecurePolicy;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.Path = "/";
+});
 
 // Alleen Editor en Admin mogen gegevens wijzigen.
 builder.Services.AddAuthorizationBuilder()

@@ -18,7 +18,7 @@ public class AuthHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
         var email = $"registratie-{Guid.NewGuid():N}@example.test";
@@ -55,7 +55,7 @@ public class AuthHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         var request = new RegisterRequest
         {
             Email = "geen-geldig-emailadres",
@@ -75,7 +75,7 @@ public class AuthHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
         var wachtwoord = LeesTestWachtwoord();
@@ -97,8 +97,12 @@ public class AuthHttpTests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.True(response.Headers.TryGetValues("Set-Cookie", out var cookies));
             Assert.NotEmpty(cookies!);
+            var authCookie = Assert.Single(cookies!.Where(cookie =>
+                cookie.StartsWith("Portfolio.Auth=", StringComparison.Ordinal)));
+            Assert.True(authCookie.Contains("httponly", StringComparison.OrdinalIgnoreCase));
+            Assert.True(authCookie.Contains("secure", StringComparison.OrdinalIgnoreCase));
 
-            // Dezelfde HTTP-client stuurt de cookie automatisch mee.
+            // Dezelfde HTTPS-client stuurt de cookie automatisch mee.
             var meResponse = await client.GetAsync("/api/auth/me");
             Assert.Equal(HttpStatusCode.OK, meResponse.StatusCode);
             using var json = JsonDocument.Parse(await meResponse.Content.ReadAsStringAsync());
@@ -118,7 +122,7 @@ public class AuthHttpTests
     {
         // Arrange
         using var factory = new PortfolioApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
         using var scope = factory.Services.CreateScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
         var wachtwoord = LeesTestWachtwoord();
@@ -138,6 +142,70 @@ public class AuthHttpTests
             // Assert
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
             var meResponse = await client.GetAsync("/api/auth/me");
+            Assert.Equal(HttpStatusCode.Unauthorized, meResponse.StatusCode);
+        }
+        finally
+        {
+            var bestaandeGebruiker = await userManager.FindByEmailAsync(email);
+            if (bestaandeGebruiker is not null)
+                await userManager.DeleteAsync(bestaandeGebruiker);
+        }
+    }
+
+
+    // Test 5: Een schrijfactie zonder CSRF-token wordt geweigerd.
+    [Fact]
+    public async Task Register_ZonderCsrfToken_Geeft400()
+    {
+        // Arrange
+        using var factory = new PortfolioApiFactory();
+        using var client = factory.CreateHttpsClient();
+        var request = new RegisterRequest
+        {
+            Email = $"zonder-csrf-{Guid.NewGuid():N}@example.test",
+            Password = LeesTestWachtwoord()
+        };
+
+        // Act
+        var response = await client.PostAsJsonAsync(
+            "/api/auth/register", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    // Test 6: Een ingelogde gebruiker kan uitloggen; de sessie wordt beëindigd.
+    [Fact]
+    public async Task Logout_IngelogdeGebruiker_VerwijdertSessie()
+    {
+        // Arrange
+        using var factory = new PortfolioApiFactory();
+        using var client = await factory.CreateClientWithCsrfAsync();
+        using var scope = factory.Services.CreateScope();
+        var userManager = scope.ServiceProvider
+            .GetRequiredService<UserManager<User>>();
+        var wachtwoord = LeesTestWachtwoord();
+        var email = $"logout-{Guid.NewGuid():N}@example.test";
+        var gebruiker = new User { UserName = email, Email = email };
+
+        try
+        {
+            var gemaakt = await userManager.CreateAsync(gebruiker, wachtwoord);
+            Assert.True(gemaakt.Succeeded);
+            var rol = await userManager.AddToRoleAsync(gebruiker, "Gast");
+            Assert.True(rol.Succeeded);
+
+            var loginResponse = await client.PostAsJsonAsync(
+                "/api/auth/login", new { Email = email, Password = wachtwoord });
+            Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+            await PortfolioApiFactory.RefreshCsrfTokenAsync(client);
+
+            // Act
+            var logoutResponse = await client.PostAsync("/api/auth/logout", null);
+            var meResponse = await client.GetAsync("/api/auth/me");
+
+            // Assert
+            Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, meResponse.StatusCode);
         }
         finally
