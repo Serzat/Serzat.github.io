@@ -90,8 +90,8 @@ jobs:
       - name: Frontend-image bouwen
         run: |
           docker build \
-            -t "$REGISTRY/serzatgithubio-frontend:$IMAGE_TAG" \
-            ./frontend
+            -f frontend/Dockerfile \
+            -t "$REGISTRY/serzatgithubio-frontend:$IMAGE_TAG" .
 
       - name: Images publiceren
         run: |
