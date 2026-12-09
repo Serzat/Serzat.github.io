@@ -1,0 +1,29 @@
+OPDRACHT 6 - UPDATEPAKKET
+
+Dit pakket bevat de bijgewerkte projectbestanden voor de beveiliging, integratietests,
+README en architectuur.
+
+INSTALLEREN
+1. Maak voor de zekerheid een commit of backup van je huidige Website-branch.
+2. Pak deze ZIP uit in de hoofdmap van je bestaande repository.
+3. Kies 'bestanden overschrijven' als Windows daarom vraagt.
+4. Het pakket bevat GEEN .git-map en GEEN .env-bestand. Je Git-repository en lokale
+   geheimen blijven dus behouden.
+5. Controleer daarna met: git status
+
+TESTEN
+1. Zorg dat Docker Desktop actief is.
+2. Start de database: docker compose up -d db
+3. Controleer dat je lokale .env hetzelfde MSSQL-wachtwoord gebruikt als je huidige
+   databasevolume. Verander dit wachtwoord niet zomaar bij een bestaand volume.
+4. Voer de EF Core-migraties en de bestaande xUnit-tests uit volgens README.md.
+5. Bouw de frontend met npm ci en npm run build.
+6. Start lokaal: docker compose up --build -d
+7. Controleer registratie, login, logout, projecten, blogposts en de rollen.
+8. Push pas naar Website als de lokale controles slagen. Controleer daarna GitHub Actions.
+
+LET OP
+- De productie-authenticatiecookie is Secure en HttpOnly.
+- Lokale Development gebruikt SameAsRequest zodat de lokale HTTP-website kan werken.
+- Alle schrijfacties vereisen nu een CSRF-token.
+- Het .env-bestand met echte geheimen mag nooit worden gecommit of gedeeld.
